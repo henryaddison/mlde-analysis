@@ -397,7 +397,11 @@ def _prep_sample_run_ds(
 
     sample_run_ds = xr.concat(
         [
+            # resort time and recreate time index as for some reason not monotonic for some samples
             xr.open_dataset(sample_filepath, chunks={})
+            .sortby("time")
+            .drop_indexes("time")
+            .set_xindex("time")
             for sample_filepath in sample_filepaths
         ],
         dim="ensemble_member",
