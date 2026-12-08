@@ -1,9 +1,9 @@
-# Available contexts: "5km-100y", "8.8km-60y", "8.8km-100y" or "5km-uk-small"
+# Available contexts: "5km-100y", "8.8km-60y", "8.8km-100y" or "5km-uk"
 # use to select the appropriate default configs
 # CONTEXT = "5km-100y"
 # CONTEXT = "8.8km-60y"
 # CONTEXT = "8.8km-100y"
-CONTEXT = "5km-uk-small"  # small dataset for testing
+CONTEXT = "5km-uk"  # small dataset for testing
 
 desc = """
 Describe in more detail the models being compared
@@ -15,7 +15,7 @@ split = "val"
 ensemble_members = [
     "r001i1p00000",
     "r001i1p01113",
-    "r001i1p01554",
+    # "r001i1p01554",
     # "r001i1p01649",
     # "r001i1p01843",
     # "r001i1p01935",
@@ -143,25 +143,42 @@ elif CONTEXT == "8.8km-100y":
             },
         },
     }
-elif CONTEXT == "5km-uk-small":
-    ensemble_members = ["r001i1p00000"]
+elif CONTEXT == "5km-uk":
+    ensemble_members = ["r001i1p00000"]  # "r001i1p01113",
     dataset_configs = {
-        "CPM": "uk_ccpm-5km_small_1hr_pr",
+        "CPM": "uk_ccpm-5km_100x12em_1hr_pr",
     }
     sample_configs = {
         "CPM": [
             {
                 "sample_specs": [
                     {
-                        "fq_model_id": "uk_ccpm-5km_small_1hr_pr/latte-b8/4rtrecen-2000steps",
-                        "checkpoint": "2000",
-                        "dataset": "uk_ccpm-5km_small_1hr_pr",
+                        "fq_model_id": "uk_ccpm-5km_100x12em_1hr_pr/latte-b8-uk/4rtrecen-w3",
+                        "checkpoint": "0130",
+                        "dataset": "uk_ccpm-5km_100x12em_1hr_pr",
                         "input_xfm": "",
                         "variables": ["pr"],
-                        "config_hash": "2000-steps",
+                        "config_hash": "1000-steps",
                     },
                 ],
-                "label": "e2000 cCPM",
+                "label": "e130 1k cCPM",
+                "deterministic": False,
+                "PSD": True,
+                "color": "tab:blue",
+                "CCS": True,
+            },
+            {
+                "sample_specs": [
+                    {
+                        "fq_model_id": "uk_ccpm-5km_100x12em_1hr_pr/latte-b8-uk/4rtrecen-w3",
+                        "checkpoint": "0180",
+                        "dataset": "uk_ccpm-5km_100x12em_1hr_pr",
+                        "input_xfm": "",
+                        "variables": ["pr"],
+                        "config_hash": "ddim-500-steps",
+                    },
+                ],
+                "label": "e180 ddim-500 cCPM",
                 "deterministic": False,
                 "PSD": True,
                 "color": "tab:blue",
@@ -172,7 +189,7 @@ elif CONTEXT == "5km-uk-small":
     examples_to_plot = {
         "CPM": {
             "example": {
-                "times": ["1990-03-01", "1990-03-01"],
+                "times": ["1984-09-02", "1984-09-03"],
                 "query": {"ensemble_member": "r001i1p00000"},
             },
         },
