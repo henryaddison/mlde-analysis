@@ -54,6 +54,18 @@ There are further helpers (`queue-run-notebook`) for doing this on Blue Pebble a
 
 Use jupyter: `jupyter lab`
 
+### Sample explorer
+
+Run `pixi run streamlit run apps/samples.py` to compare precipitation samples
+with the simulation for an available day. Choose the notebook defaults or an
+existing FurFlex evaluation YAML parameter set, then select the source,
+ensemble member, sample, models, and averaging window. The configured datasets,
+samples, and evaluation statistics must be accessible via the environment
+variables above. Initial loading can take time; loaded data is cached across
+app reruns. A local threaded Dask distributed client is shared across app
+sessions. Its scheduler and worker dashboards bind to loopback addresses on
+automatically assigned ports.
+
 ### CLI
 
 There is also commandline interface that uses the same parameter sets to analyze data and/or produce summaries of the climate model data and raw emulator prediction files. e.g.
