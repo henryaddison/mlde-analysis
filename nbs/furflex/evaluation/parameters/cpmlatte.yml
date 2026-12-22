@@ -3,7 +3,7 @@ desc: |
   training epochs experiment
   val split
   pr variable
-  b8 at different epochs using 1000 sampling steps
+  compare b8 and xl8 variants
 eval_vars: [pr]
 target_sim_key: CPM
 dataset_configs:
@@ -11,21 +11,21 @@ dataset_configs:
 split: val
 ensemble_members:
   - r001i1p00000
-  - r001i1p01113
-  - r001i1p01554
-  - r001i1p01649
-  - r001i1p01843
-  - r001i1p01935
-  - r001i1p02868
-  - r001i1p02123
-  - r001i1p02242
-  - r001i1p02305
-  - r001i1p02335
-  - r001i1p02491
+  # - r001i1p01113
+  # - r001i1p01554
+  # - r001i1p01649
+  # - r001i1p01843
+  # - r001i1p01935
+  # - r001i1p02868
+  # - r001i1p02123
+  # - r001i1p02242
+  # - r001i1p02305
+  # - r001i1p02335
+  # - r001i1p02491
 samples_per_run: 1
 sample_configs:
     CPM:
-      - label: b8-2k e0500
+      - label: b8-2k 64x64 inputs e0500
         sample_specs:
           - fq_model_id: cpmgem-subdaily/ew_pr_cpmgem-daily_preset/latte-b8/4rtrecen-2000steps
             checkpoint: "0500"
@@ -37,7 +37,7 @@ sample_configs:
         PSD: True
         color: tab:blue
         CCS: True
-      - label: xl8-2k e0150
+      - label: xl8-2k 64x64 inputs e0150
         sample_specs:
           - fq_model_id: cpmgem-subdaily/ew_pr_cpmgem-daily_preset/latte-xl8/4rtrecen-2000steps
             checkpoint: "0150"
@@ -48,4 +48,16 @@ sample_configs:
         deterministic: False
         PSD: True
         color: tab:orange
+        CCS: True
+      - label: xl8-2k 13x13 inputs e0150
+        sample_specs:
+          - fq_model_id: cpmgem-subdaily/v3_engwales_ccpm-4x_60x12em_1hr_pr_preset/latte-xl8-llv2/4rtrecenw1
+            checkpoint: "0150"
+            dataset: v3_engwales_ccpm-4x_60x12em_1hr_pr_preset
+            input_xfm: ""
+            variables: [pr]
+            config_hash: "2000-steps"
+        deterministic: False
+        PSD: True
+        color: tab:green
         CCS: True
