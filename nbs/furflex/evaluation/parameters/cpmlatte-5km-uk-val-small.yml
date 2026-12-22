@@ -73,5 +73,5 @@ sample_configs:
 examples_to_plot:
   CPM:
     example:
-      times: [" 2027-10-29", "2058-11-01"]
+      times: ["2027-10-29", "2027-11-01"]
       query: {"ensemble_member": "r001i1p00000"}
