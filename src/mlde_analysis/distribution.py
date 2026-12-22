@@ -162,6 +162,63 @@ def hist_dist(hist_da, target_hist_da):
     ).rename("JS_distance")
 
 
+def estimate_quantiles(da, qs, bins=10_000):
+    """
+    Estimate quantiles from a dask array by computing a histogram and using the cumulative distribution function to interpolate the quantiles.
+
+    Parameters
+    ----------
+    da : xr.DataArray
+        The input data array from which to estimate quantiles.
+    qs : array-like
+        The quantiles to estimate, should be between 0 and 1.
+    bins : int, optional
+        The number of bins to use for the histogram. Default is 10,000.
+
+    Returns
+    -------
+    xr.DataArray
+        A DataArray containing the estimated quantiles, with a dimension named "quantile" and coordinates corresponding to the input quantiles.
+
+    Raises
+    ------
+    ValueError
+        If the input quantiles are not one-dimensional, or if they contain non-finite values or values outside the range [0, 1], or if the input data array has non-finite minimum or maximum values, or if the minimum value is greater than the maximum value, or if no data values fall within the supplied bounds.
+    """
+    lo = da.min().compute().item()
+    hi = da.max().compute().item()
+    qs = np.asarray(qs, dtype=float)
+    if qs.ndim != 1:
+        raise ValueError("qs must be one-dimensional")
+    if not np.all(np.isfinite(qs) & (qs >= 0) & (qs <= 1)):
+        raise ValueError("quantiles must be finite values between 0 and 1")
+    if not np.isfinite(lo) or not np.isfinite(hi) or lo > hi:
+        raise ValueError("data must have finite min and max values")
+
+    if lo == hi:
+        values = np.full(qs.shape, lo)
+    else:
+        edges = np.linspace(lo, hi, bins + 1)
+        # NB if da is not already a Dask array this won't work
+        counts = dask.array.histogram(da.data, bins=edges)[0].compute()
+        cumulative = counts.cumsum()
+        if cumulative[-1] == 0:
+            raise ValueError("no data values fall within the supplied bounds")
+
+        ranks = qs * (cumulative[-1] - 1)
+        centres = (edges[:-1] + edges[1:]) / 2
+        lower = centres[np.searchsorted(cumulative, np.floor(ranks), side="right")]
+        upper = centres[np.searchsorted(cumulative, np.ceil(ranks), side="right")]
+        values = lower + (ranks - np.floor(ranks)) * (upper - lower)
+
+    return xr.DataArray(
+        values,
+        dims=["quantile"],
+        coords={"quantile": qs},
+        name=da.name,
+    )
+
+
 def compute_metrics(samples_stats, target_stats, thresholds=[0.1, 25, 75, 125]):
     nan_count = samples_stats["NaN Count"].sum(dim="sample_id")
     max_value = (
